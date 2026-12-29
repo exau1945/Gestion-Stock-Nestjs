@@ -1,38 +1,38 @@
 -- DropIndex
-DROP INDEX `EntreeStock_fournisseurId_fkey` ON `entreestock`;
+DROP INDEX `EntreeStock_fournisseurId_fkey` ON `EntreeStock`;
 
 -- DropIndex
-DROP INDEX `EntreeStock_produitId_fkey` ON `entreestock`;
+DROP INDEX `EntreeStock_produitId_fkey` ON `EntreeStock`;
 
 -- DropIndex
-DROP INDEX `Fournisseur_compteId_fkey` ON `fournisseur`;
+DROP INDEX `Fournisseur_compteId_fkey` ON `Fournisseur`;
 
 -- DropIndex
-DROP INDEX `JournalActivite_utilisateurId_fkey` ON `journalactivite`;
+DROP INDEX `JournalActivite_utilisateurId_fkey` ON `JournalActivite`;
 
 -- DropIndex
-DROP INDEX `LigneVente_produitId_fkey` ON `lignevente`;
+DROP INDEX `LigneVente_produitId_fkey` ON `LigneVente`;
 
 -- DropIndex
-DROP INDEX `LigneVente_venteId_fkey` ON `lignevente`;
+DROP INDEX `LigneVente_venteId_fkey` ON `LigneVente`;
 
 -- DropIndex
-DROP INDEX `Paiement_venteId_fkey` ON `paiement`;
+DROP INDEX `Paiement_venteId_fkey` ON `Paiement`;
 
 -- DropIndex
-DROP INDEX `Produit_compteId_fkey` ON `produit`;
+DROP INDEX `Produit_compteId_fkey` ON `Produit`;
 
 -- DropIndex
-DROP INDEX `SortieStock_produitId_fkey` ON `sortiestock`;
+DROP INDEX `SortieStock_produitId_fkey` ON `SortieStock`;
 
 -- DropIndex
-DROP INDEX `Utilisateur_compteId_fkey` ON `utilisateur`;
+DROP INDEX `Utilisateur_compteId_fkey` ON `Utilisateur`;
 
 -- DropIndex
-DROP INDEX `Vente_compteId_fkey` ON `vente`;
+DROP INDEX `Vente_compteId_fkey` ON `Vente`;
 
 -- DropIndex
-DROP INDEX `Vente_utilisateurId_fkey` ON `vente`;
+DROP INDEX `Vente_utilisateurId_fkey` ON `Vente`;
 
 -- AddForeignKey
 ALTER TABLE `Utilisateur` ADD CONSTRAINT `Utilisateur_compteId_fkey` FOREIGN KEY (`compteId`) REFERENCES `Compte`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

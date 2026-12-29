@@ -8,44 +8,44 @@
 
 */
 -- DropIndex
-DROP INDEX `EntreeStock_fournisseurId_fkey` ON `entreestock`;
+DROP INDEX `EntreeStock_fournisseurId_fkey` ON `EntreeStock`;
 
 -- DropIndex
-DROP INDEX `EntreeStock_produitId_fkey` ON `entreestock`;
+DROP INDEX `EntreeStock_produitId_fkey` ON `EntreeStock`;
 
 -- DropIndex
-DROP INDEX `JournalActivite_utilisateurId_fkey` ON `journalactivite`;
+DROP INDEX `JournalActivite_utilisateurId_fkey` ON `JournalActivite`;
 
 -- DropIndex
-DROP INDEX `LigneVente_produitId_fkey` ON `lignevente`;
+DROP INDEX `LigneVente_produitId_fkey` ON `LigneVente`;
 
 -- DropIndex
-DROP INDEX `LigneVente_venteId_fkey` ON `lignevente`;
+DROP INDEX `LigneVente_venteId_fkey` ON `LigneVente`;
 
 -- DropIndex
-DROP INDEX `Paiement_venteId_fkey` ON `paiement`;
+DROP INDEX `Paiement_venteId_fkey` ON `Paiement`;
 
 -- DropIndex
-DROP INDEX `SortieStock_produitId_fkey` ON `sortiestock`;
+DROP INDEX `SortieStock_produitId_fkey` ON `SortieStock`;
 
 -- DropIndex
-DROP INDEX `Utilisateur_email_key` ON `utilisateur`;
+DROP INDEX `Utilisateur_email_key` ON `Utilisateur`;
 
 -- DropIndex
-DROP INDEX `Vente_utilisateurId_fkey` ON `vente`;
+DROP INDEX `Vente_utilisateurId_fkey` ON `Vente`;
 
 -- AlterTable
-ALTER TABLE `fournisseur` ADD COLUMN `compteId` VARCHAR(191) NOT NULL;
+ALTER TABLE `Fournisseur` ADD COLUMN `compteId` VARCHAR(191) NOT NULL;
 
 -- AlterTable
-ALTER TABLE `produit` ADD COLUMN `compteId` VARCHAR(191) NOT NULL;
+ALTER TABLE `Produit` ADD COLUMN `compteId` VARCHAR(191) NOT NULL;
 
 -- AlterTable
-ALTER TABLE `utilisateur` ADD COLUMN `compteId` VARCHAR(191) NOT NULL,
+ALTER TABLE `Utilisateur` ADD COLUMN `compteId` VARCHAR(191) NOT NULL,
     MODIFY `role` ENUM('SUPER_ADMIN', 'ADMIN', 'VENDEUR', 'CAISSIER') NOT NULL DEFAULT 'VENDEUR';
 
 -- AlterTable
-ALTER TABLE `vente` ADD COLUMN `compteId` VARCHAR(191) NOT NULL;
+ALTER TABLE `Vente` ADD COLUMN `compteId` VARCHAR(191) NOT NULL;
 
 -- CreateTable
 CREATE TABLE `Compte` (

@@ -14,87 +14,87 @@
 
 */
 -- DropIndex
-DROP INDEX `AlerteStock_produitId_fkey` ON `alertestock`;
+DROP INDEX `AlerteStock_produitId_fkey` ON `AlerteStock`;
 
 -- DropIndex
-DROP INDEX `EntreeStock_fournisseurId_fkey` ON `entreestock`;
+DROP INDEX `EntreeStock_fournisseurId_fkey` ON `EntreeStock`;
 
 -- DropIndex
-DROP INDEX `EntreeStock_produitId_fkey` ON `entreestock`;
+DROP INDEX `EntreeStock_produitId_fkey` ON `EntreeStock`;
 
 -- DropIndex
-DROP INDEX `JournalActivite_utilisateurId_fkey` ON `journalactivite`;
+DROP INDEX `JournalActivite_utilisateurId_fkey` ON `JournalActivite`;
 
 -- DropIndex
-DROP INDEX `LigneVente_produitId_fkey` ON `lignevente`;
+DROP INDEX `LigneVente_produitId_fkey` ON `LigneVente`;
 
 -- DropIndex
-DROP INDEX `LigneVente_venteId_fkey` ON `lignevente`;
+DROP INDEX `LigneVente_venteId_fkey` ON `LigneVente`;
 
 -- DropIndex
-DROP INDEX `Paiement_venteId_fkey` ON `paiement`;
+DROP INDEX `Paiement_venteId_fkey` ON `Paiement`;
 
 -- DropIndex
-DROP INDEX `SortieStock_produitId_fkey` ON `sortiestock`;
+DROP INDEX `SortieStock_produitId_fkey` ON `SortieStock`;
 
 -- DropIndex
-DROP INDEX `Vente_utilisateurId_fkey` ON `vente`;
+DROP INDEX `Vente_utilisateurId_fkey` ON `Vente`;
 
 -- AlterTable
-ALTER TABLE `alertestock` DROP PRIMARY KEY,
+ALTER TABLE `AlerteStock` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `produitId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
 -- AlterTable
-ALTER TABLE `entreestock` DROP PRIMARY KEY,
+ALTER TABLE `EntreeStock` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `produitId` VARCHAR(191) NOT NULL,
     MODIFY `fournisseurId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
 -- AlterTable
-ALTER TABLE `fournisseur` DROP PRIMARY KEY,
+ALTER TABLE `Fournisseur` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
 -- AlterTable
-ALTER TABLE `journalactivite` DROP PRIMARY KEY,
+ALTER TABLE `JournalActivite` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `utilisateurId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
 -- AlterTable
-ALTER TABLE `lignevente` DROP PRIMARY KEY,
+ALTER TABLE `LigneVente` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `venteId` VARCHAR(191) NOT NULL,
     MODIFY `produitId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
 -- AlterTable
-ALTER TABLE `paiement` DROP PRIMARY KEY,
+ALTER TABLE `Paiement` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `venteId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
 -- AlterTable
-ALTER TABLE `produit` DROP PRIMARY KEY,
+ALTER TABLE `Produit` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
 -- AlterTable
-ALTER TABLE `sortiestock` DROP PRIMARY KEY,
+ALTER TABLE `SortieStock` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `produitId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
 -- AlterTable
-ALTER TABLE `utilisateur` DROP PRIMARY KEY,
+ALTER TABLE `Utilisateur` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
 -- AlterTable
-ALTER TABLE `vente` DROP PRIMARY KEY,
+ALTER TABLE `Vente` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `utilisateurId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);

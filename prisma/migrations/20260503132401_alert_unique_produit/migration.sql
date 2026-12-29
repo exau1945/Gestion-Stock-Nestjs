@@ -5,31 +5,31 @@
 
 */
 -- DropIndex
-DROP INDEX `AlerteStock_produitId_fkey` ON `alertestock`;
+DROP INDEX `AlerteStock_produitId_fkey` ON `AlerteStock`;
 
 -- DropIndex
-DROP INDEX `EntreeStock_fournisseurId_fkey` ON `entreestock`;
+DROP INDEX `EntreeStock_fournisseurId_fkey` ON `EntreeStock`;
 
 -- DropIndex
-DROP INDEX `EntreeStock_produitId_fkey` ON `entreestock`;
+DROP INDEX `EntreeStock_produitId_fkey` ON `EntreeStock`;
 
 -- DropIndex
-DROP INDEX `JournalActivite_utilisateurId_fkey` ON `journalactivite`;
+DROP INDEX `JournalActivite_utilisateurId_fkey` ON `JournalActivite`;
 
 -- DropIndex
-DROP INDEX `LigneVente_produitId_fkey` ON `lignevente`;
+DROP INDEX `LigneVente_produitId_fkey` ON `LigneVente`;
 
 -- DropIndex
-DROP INDEX `LigneVente_venteId_fkey` ON `lignevente`;
+DROP INDEX `LigneVente_venteId_fkey` ON `LigneVente`;
 
 -- DropIndex
-DROP INDEX `Paiement_venteId_fkey` ON `paiement`;
+DROP INDEX `Paiement_venteId_fkey` ON `Paiement`;
 
 -- DropIndex
-DROP INDEX `SortieStock_produitId_fkey` ON `sortiestock`;
+DROP INDEX `SortieStock_produitId_fkey` ON `SortieStock`;
 
 -- DropIndex
-DROP INDEX `Vente_utilisateurId_fkey` ON `vente`;
+DROP INDEX `Vente_utilisateurId_fkey` ON `Vente`;
 
 -- CreateIndex
 CREATE UNIQUE INDEX `AlerteStock_produitId_key` ON `AlerteStock`(`produitId`);
