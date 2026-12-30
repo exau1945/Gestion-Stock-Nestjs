@@ -1,43 +1,23 @@
-/*
-  Warnings:
+-- DropForeignKey
+ALTER TABLE `AlerteStock` DROP FOREIGN KEY `AlerteStock_produitId_fkey`;
+ALTER TABLE `EntreeStock` DROP FOREIGN KEY `EntreeStock_fournisseurId_fkey`;
+ALTER TABLE `EntreeStock` DROP FOREIGN KEY `EntreeStock_produitId_fkey`;
+ALTER TABLE `JournalActivite` DROP FOREIGN KEY `JournalActivite_utilisateurId_fkey`;
+ALTER TABLE `LigneVente` DROP FOREIGN KEY `LigneVente_produitId_fkey`;
+ALTER TABLE `LigneVente` DROP FOREIGN KEY `LigneVente_venteId_fkey`;
+ALTER TABLE `Paiement` DROP FOREIGN KEY `Paiement_venteId_fkey`;
+ALTER TABLE `SortieStock` DROP FOREIGN KEY `SortieStock_produitId_fkey`;
+ALTER TABLE `Vente` DROP FOREIGN KEY `Vente_utilisateurId_fkey`;
 
-  - The primary key for the `alertestock` table will be changed. If it partially fails, the table could be left without primary key constraint.
-  - The primary key for the `entreestock` table will be changed. If it partially fails, the table could be left without primary key constraint.
-  - The primary key for the `fournisseur` table will be changed. If it partially fails, the table could be left without primary key constraint.
-  - The primary key for the `journalactivite` table will be changed. If it partially fails, the table could be left without primary key constraint.
-  - The primary key for the `lignevente` table will be changed. If it partially fails, the table could be left without primary key constraint.
-  - The primary key for the `paiement` table will be changed. If it partially fails, the table could be left without primary key constraint.
-  - The primary key for the `produit` table will be changed. If it partially fails, the table could be left without primary key constraint.
-  - The primary key for the `sortiestock` table will be changed. If it partially fails, the table could be left without primary key constraint.
-  - The primary key for the `utilisateur` table will be changed. If it partially fails, the table could be left without primary key constraint.
-  - The primary key for the `vente` table will be changed. If it partially fails, the table could be left without primary key constraint.
-
-*/
 -- DropIndex
 DROP INDEX `AlerteStock_produitId_fkey` ON `AlerteStock`;
-
--- DropIndex
 DROP INDEX `EntreeStock_fournisseurId_fkey` ON `EntreeStock`;
-
--- DropIndex
 DROP INDEX `EntreeStock_produitId_fkey` ON `EntreeStock`;
-
--- DropIndex
 DROP INDEX `JournalActivite_utilisateurId_fkey` ON `JournalActivite`;
-
--- DropIndex
 DROP INDEX `LigneVente_produitId_fkey` ON `LigneVente`;
-
--- DropIndex
 DROP INDEX `LigneVente_venteId_fkey` ON `LigneVente`;
-
--- DropIndex
 DROP INDEX `Paiement_venteId_fkey` ON `Paiement`;
-
--- DropIndex
 DROP INDEX `SortieStock_produitId_fkey` ON `SortieStock`;
-
--- DropIndex
 DROP INDEX `Vente_utilisateurId_fkey` ON `Vente`;
 
 -- AlterTable
@@ -46,54 +26,45 @@ ALTER TABLE `AlerteStock` DROP PRIMARY KEY,
     MODIFY `produitId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
--- AlterTable
 ALTER TABLE `EntreeStock` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `produitId` VARCHAR(191) NOT NULL,
     MODIFY `fournisseurId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
--- AlterTable
 ALTER TABLE `Fournisseur` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
--- AlterTable
 ALTER TABLE `JournalActivite` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `utilisateurId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
--- AlterTable
 ALTER TABLE `LigneVente` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `venteId` VARCHAR(191) NOT NULL,
     MODIFY `produitId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
--- AlterTable
 ALTER TABLE `Paiement` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `venteId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
--- AlterTable
 ALTER TABLE `Produit` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
--- AlterTable
 ALTER TABLE `SortieStock` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `produitId` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
--- AlterTable
 ALTER TABLE `Utilisateur` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     ADD PRIMARY KEY (`id`);
 
--- AlterTable
 ALTER TABLE `Vente` DROP PRIMARY KEY,
     MODIFY `id` VARCHAR(191) NOT NULL,
     MODIFY `utilisateurId` VARCHAR(191) NOT NULL,
@@ -101,27 +72,11 @@ ALTER TABLE `Vente` DROP PRIMARY KEY,
 
 -- AddForeignKey
 ALTER TABLE `EntreeStock` ADD CONSTRAINT `EntreeStock_produitId_fkey` FOREIGN KEY (`produitId`) REFERENCES `Produit`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE `EntreeStock` ADD CONSTRAINT `EntreeStock_fournisseurId_fkey` FOREIGN KEY (`fournisseurId`) REFERENCES `Fournisseur`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE `SortieStock` ADD CONSTRAINT `SortieStock_produitId_fkey` FOREIGN KEY (`produitId`) REFERENCES `Produit`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE `Vente` ADD CONSTRAINT `Vente_utilisateurId_fkey` FOREIGN KEY (`utilisateurId`) REFERENCES `Utilisateur`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE `LigneVente` ADD CONSTRAINT `LigneVente_venteId_fkey` FOREIGN KEY (`venteId`) REFERENCES `Vente`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE `LigneVente` ADD CONSTRAINT `LigneVente_produitId_fkey` FOREIGN KEY (`produitId`) REFERENCES `Produit`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE `Paiement` ADD CONSTRAINT `Paiement_venteId_fkey` FOREIGN KEY (`venteId`) REFERENCES `Vente`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE `AlerteStock` ADD CONSTRAINT `AlerteStock_produitId_fkey` FOREIGN KEY (`produitId`) REFERENCES `Produit`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE `JournalActivite` ADD CONSTRAINT `JournalActivite_utilisateurId_fkey` FOREIGN KEY (`utilisateurId`) REFERENCES `Utilisateur`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
