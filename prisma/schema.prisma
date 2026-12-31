@@ -11,6 +11,7 @@ enum Role {
   SUPER_ADMIN
   SUPER_ADMIN_SAGE_066062594
   ADMIN
+  GESTIONNAIRE
   VENDEUR
   CAISSIER
 }
@@ -36,7 +37,12 @@ enum SourceMouvement {
   VENTE
   ACHAT_STOCK
   MANUEL
-  DETTE // ← ajouté : remboursement de dette encaissé en caisse
+  DETTE
+  AGENT_RETOUR
+  AGENT_COMMISSION
+  AGENT_PAIEMENT
+  DEPOT_BANQUE
+  RETRAIT_BANQUE
 }
 
 enum TypeLivraison {
@@ -65,16 +71,34 @@ enum OperateurMobileMoney {
   ORANGE
 }
 
-// ← ajouté
 enum StatutDette {
   EN_COURS
   SOLDEE
 }
 
-// ← ajouté
 enum SourceDette {
   VENTE
   MANUELLE
+}
+
+enum StatutAgent {
+  ACTIF
+  INACTIF
+}
+
+enum StatutDotation {
+  EN_COURS
+  CLOTUREE
+}
+
+enum StatutReglement {
+  A_PAYER
+  PAYE
+}
+
+enum TypeOperationBancaire {
+  DEPOT
+  RETRAIT
 }
 
 model Compte {
@@ -88,7 +112,7 @@ model Compte {
   ville              String?
   visibleMarketplace Boolean @default(false)
 
-  limiteGlobaleDette  Float?
+  limiteGlobaleDette Float?
 
   categorieId String?
   categorie   Categorie? @relation(fields: [categorieId], references: [id])
@@ -97,14 +121,18 @@ model Compte {
 
   abonnement Abonnement?
 
-  utilisateurs     Utilisateur[]
-  produits         Produit[]
-  fournisseurs     Fournisseur[]
-  ventes           Vente[]
-  mouvementsCaisse MouvementCaisse[]
-  commandes        Commande[]
-  clients          Client[] // ← ajouté
-  dettes           Dette[] // ← ajouté
+  utilisateurs        Utilisateur[]
+  produits            Produit[]
+  fournisseurs        Fournisseur[]
+  ventes              Vente[]
+  mouvementsCaisse    MouvementCaisse[]
+  commandes           Commande[]
+  clients             Client[]
+  dettes              Dette[]
+  agents              Agent[]
+  dotations           DotationAgent[]
+  reglements          ReglementMensuel[]
+  operationsBancaires OperationBancaire[]
 }
 
 model Utilisateur {
@@ -113,7 +141,7 @@ model Utilisateur {
   nom        String
   email      String
   motDePasse String
-  telephone  String? // ← ajouté
+  telephone  String?
 
   photoUrl String?
 
@@ -123,8 +151,10 @@ model Utilisateur {
   compteId String
   compte   Compte @relation(fields: [compteId], references: [id])
 
-  ventes Vente[]           @relation("UtilisateurVentes")
-  logs   JournalActivite[] @relation("UtilisateurLogs")
+  ventes              Vente[]             @relation("UtilisateurVentes")
+  logs                JournalActivite[]   @relation("UtilisateurLogs")
+  dotations           DotationAgent[]
+  operationsBancaires OperationBancaire[]
 }
 
 model Produit {
@@ -149,6 +179,7 @@ model Produit {
   lignesVente    LigneVente[]
   alertes        AlerteStock[]
   ligneCommandes LigneCommande[]
+  lignesDotation LigneDotation[]
 }
 
 model Fournisseur {
@@ -171,6 +202,7 @@ model EntreeStock {
   fournisseurId String?
   quantite      Int
   prixAchat     Float
+  raison        String   @default("ACHAT") // "ACHAT" ou "RETOUR_AGENT"
   creeLe        DateTime @default(now())
 
   produit         Produit          @relation(fields: [produitId], references: [id])
@@ -187,8 +219,8 @@ model Vente {
   utilisateurId String
   utilisateur   Utilisateur @relation("UtilisateurVentes", fields: [utilisateurId], references: [id])
 
-  clientId String? // ← ajouté (optionnel : vente anonyme toujours possible)
-  client   Client? @relation(fields: [clientId], references: [id]) // ← ajouté
+  clientId String?
+  client   Client? @relation(fields: [clientId], references: [id])
 
   montantTotal Float
   creeLe       DateTime @default(now())
@@ -196,8 +228,13 @@ model Vente {
   lignes       LigneVente[]
   paiements    Paiement[]
   sortiesStock SortieStock[]
-  dette        Dette? // ← ajouté (0 ou 1 dette par vente)
+  dette        Dette?
+
+  dotationId String?        @unique
+  dotation   DotationAgent? @relation(fields: [dotationId], references: [id])
 }
+
+
 
 model LigneVente {
   id        String @id @default(uuid())
@@ -205,6 +242,7 @@ model LigneVente {
   produitId String
   quantite  Int
   prix      Float
+  prixAchat Float  @default(0)
 
   vente   Vente   @relation(fields: [venteId], references: [id], onDelete: Cascade)
   produit Produit @relation(fields: [produitId], references: [id], onDelete: Cascade)
@@ -278,12 +316,17 @@ model MouvementCaisse {
   motif   String
   creeLe  DateTime        @default(now())
 
-  venteId         String?
-  entreeStockId   String? @unique
-  remboursementId String? @unique // ← ajouté : trace le remboursement de dette à l'origine de ce mouvement
+  venteId             String?
+  dotationId          String?
+  entreeStockId       String? @unique
+  remboursementId     String? @unique
+  reglementId         String? @unique
+  operationBancaireId String? @unique
 
-  entreeStock   EntreeStock?        @relation("EntreeMouvement", fields: [entreeStockId], references: [id])
-  remboursement RemboursementDette? @relation(fields: [remboursementId], references: [id])
+  entreeStock       EntreeStock?        @relation("EntreeMouvement", fields: [entreeStockId], references: [id])
+  remboursement     RemboursementDette? @relation(fields: [remboursementId], references: [id])
+  reglement         ReglementMensuel?   @relation(fields: [reglementId], references: [id])
+  operationBancaire OperationBancaire?  @relation(fields: [operationBancaireId], references: [id])
 }
 
 model Commande {
@@ -351,9 +394,6 @@ model Categorie {
   comptes Compte[]
 }
 
-// ============================================================
-// ← NOUVEAU : CLIENTS
-// ============================================================
 model Client {
   id String @id @default(uuid())
 
@@ -365,19 +405,16 @@ model Client {
   adresse   String?
   notes     String?
 
-  limiteCredit Float? // ← ajouté : plafond de dette autorisé (null = pas de limite)
+  limiteCredit Float?
 
   creeLe DateTime @default(now())
 
   ventes Vente[]
   dettes Dette[]
 
-  @@unique([compteId, telephone]) // pas de doublon de client (même téléphone) dans un même compte
+  @@unique([compteId, telephone])
 }
 
-// ============================================================
-// ← NOUVEAU : DETTES (ventes à crédit)
-// ============================================================
 model Dette {
   id String @id @default(uuid())
 
@@ -387,12 +424,12 @@ model Dette {
   clientId String
   client   Client @relation(fields: [clientId], references: [id])
 
-  venteId String? @unique // ← rendu optionnel : null = dette manuelle/historique
+  venteId String? @unique
   vente   Vente?  @relation(fields: [venteId], references: [id])
 
-  source SourceDette @default(VENTE) // ← ajouté : distingue vente à crédit / dette manuelle
+  source SourceDette @default(VENTE)
 
-  motif String? // ← ajouté : utile pour les dettes manuelles ("Dette avant utilisation du logiciel", etc.)
+  motif String?
 
   montantInitial Float
   montantRestant Float
@@ -416,6 +453,122 @@ model RemboursementDette {
   motif           String?
 
   creeLe DateTime @default(now())
+
+  mouvementCaisse MouvementCaisse?
+}
+
+// ============================================================
+// AGENTS / DOTATIONS / RÈGLEMENTS / BANQUE
+// ============================================================
+model Agent {
+  id String @id @default(uuid())
+
+  compteId String
+  compte   Compte @relation(fields: [compteId], references: [id])
+
+  nom       String
+  telephone String  @db.VarChar(30) // ← ajouté
+  adresse   String?
+
+  commissionJournaliere Float @default(500)
+  pourcentageAgent      Float @default(50)
+
+  statut StatutAgent @default(ACTIF)
+  creeLe DateTime    @default(now())
+
+  dotations  DotationAgent[]
+  reglements ReglementMensuel[]
+
+  @@unique([compteId, telephone])
+}
+
+model DotationAgent {
+  id String @id @default(uuid())
+
+  compteId String
+  compte   Compte @relation(fields: [compteId], references: [id])
+
+  agentId String
+  agent   Agent  @relation(fields: [agentId], references: [id])
+
+  utilisateurId String
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id])
+
+  statut StatutDotation @default(EN_COURS)
+  notes  String?
+  creeLe DateTime       @default(now())
+
+  dateRetour     DateTime?
+  montantAttendu Float?
+  montantRemis   Float?
+  fraisAgent     Float     @default(0)
+  motifFrais     String?
+  ecart          Float?
+  beneficeBrut   Float?
+  commission     Float?
+  beneficeRetenu Float?
+
+  lignes LigneDotation[]
+  vente  Vente?
+}
+
+model LigneDotation {
+  id         String @id @default(uuid())
+  dotationId String
+  produitId  String
+
+  quantiteSortie    Int
+  quantiteVendue    Int @default(0)
+  quantiteRetournee Int @default(0)
+
+  prixVente Float
+  prixAchat Float
+
+  dotation DotationAgent @relation(fields: [dotationId], references: [id], onDelete: Cascade)
+  produit  Produit       @relation(fields: [produitId], references: [id])
+}
+
+model ReglementMensuel {
+  id String @id @default(uuid())
+
+  compteId String
+  compte   Compte @relation(fields: [compteId], references: [id])
+
+  agentId String
+  agent   Agent  @relation(fields: [agentId], references: [id])
+
+  annee Int
+  mois  Int
+
+  beneficeTotal    Float
+  pourcentageAgent Float
+  partAgent        Float
+  partEntreprise   Float
+
+  statut StatutReglement @default(A_PAYER)
+  payeLe DateTime?
+  creeLe DateTime        @default(now())
+
+  mouvementCaisse MouvementCaisse?
+
+  @@unique([agentId, annee, mois])
+}
+
+model OperationBancaire {
+  id String @id @default(uuid())
+
+  compteId String
+  compte   Compte @relation(fields: [compteId], references: [id])
+
+  utilisateurId String
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id])
+
+  type      TypeOperationBancaire
+  montant   Float
+  banque    String
+  reference String?
+  note      String?
+  creeLe    DateTime              @default(now())
 
   mouvementCaisse MouvementCaisse?
 }

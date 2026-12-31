@@ -7,27 +7,26 @@ import { join } from 'path';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Permet à votre futur Angular sur Vercel de requêter ce backend
-  app.enableCors();
+  app.enableCors({
+    origin: process.env.FRONT_URL ?? true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    credentials: true,
+  });
 
-  // 🔥 Active la validation automatique de tous les DTOs (class-validator)
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true,           // supprime les champs non déclarés dans le DTO
-      forbidNonWhitelisted: true, // rejette la requête si un champ inconnu est envoyé
-      transform: true,           // convertit automatiquement les types (ex: string -> number)
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
     }),
   );
 
-  // ================= SERVIR LES IMAGES UPLOADÉES =================
   app.useStaticAssets(join(__dirname, '..', 'uploads'), {
     prefix: '/uploads',
   });
 
-  console.log('🚀 START BOOTSTRAP');
-
   const port = process.env.PORT ?? 3000;
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 
   console.log(`🚀 Serveur NestJS démarré avec succès sur le port : ${port}`);
 }

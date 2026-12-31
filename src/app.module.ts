@@ -24,6 +24,9 @@ import { AdminMarketplaceModule } from './modules/admin-marketplac/admin-marketp
 import { ClientsModule } from './modules/clients/clients.module';
 import { DettesModule } from './modules/dettes/dettes.module';
 import { UploadModule } from './modules/upload/upload.module';
+import { AgentsModule } from './modules/agent/agent.module';
+import { BanqueModule } from './modules/banque/banque.module';
+import { BeneficesModule } from './modules/benefices/benefices.module';
 
 
 @Module({
@@ -47,7 +50,10 @@ import { UploadModule } from './modules/upload/upload.module';
     AdminMarketplaceModule,
     ClientsModule,
     DettesModule,
-    UploadModule
+    UploadModule,
+    AgentsModule,
+    BanqueModule,
+    BeneficesModule
   ],
   controllers: [AppController],
   providers: [AppService],

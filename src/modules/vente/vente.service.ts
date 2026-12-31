@@ -76,7 +76,7 @@ export class VenteService {
       }
     }
 
-    // ================= VÉRIFICATION LIMITE GLOBALE DE DETTES (tous clients confondus) =================
+    // ================= LIMITE GLOBALE DE DETTES =================
     if (estVenteACredit) {
       const compte = await this.prisma.compte.findUnique({
         where: { id: compteId },
@@ -138,6 +138,16 @@ export class VenteService {
       }
     }
 
+    // ================= PRIX D'ACHAT (pour le calcul des bénéfices) =================
+    const achats = await this.prisma.entreeStock.findMany({
+      where: { produitId: { in: produitIds }, raison: 'ACHAT' },
+      orderBy: { creeLe: 'desc' },
+    });
+    const prixAchatMap = new Map<string, number>();
+    for (const a of achats) {
+      if (!prixAchatMap.has(a.produitId)) prixAchatMap.set(a.produitId, a.prixAchat);
+    }
+
     // ================= TRANSACTION : UNIQUEMENT DES ÉCRITURES =================
     return this.prisma.$transaction(async (tx) => {
 
@@ -156,6 +166,7 @@ export class VenteService {
           produitId: l.produitId,
           quantite: l.quantite,
           prix: l.prix,
+          prixAchat: prixAchatMap.get(l.produitId) ?? 0,
         })),
       });
 
@@ -224,6 +235,7 @@ export class VenteService {
         },
         paiements: true,
         dette: true,
+        dotation: { include: { agent: true } },
       },
       orderBy: { creeLe: 'desc' },
     });
@@ -243,6 +255,7 @@ export class VenteService {
         dette: {
           include: { remboursements: true },
         },
+        dotation: { include: { agent: true } },
       },
     });
 
@@ -285,6 +298,12 @@ export class VenteService {
     if (vente.dette && vente.dette.statut === 'EN_COURS') {
       throw new BadRequestException(
         'Impossible de supprimer cette vente : une dette est encore en cours sur ce client',
+      );
+    }
+
+    if (vente.dotationId) {
+      throw new BadRequestException(
+        "Cette vente vient du retour d'un agent : elle ne peut pas être supprimée ici",
       );
     }
 
